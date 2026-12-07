@@ -1,0 +1,43 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: development
+      APP_ORIGIN: http://localhost:3000
+      DATABASE_SSL: 'false'
+      OWNER_DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/postgres
+      WISH_TEST_DATABASE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run check
+      - name: Generate throwaway secrets
+        run: |
+          APP_PW=$(openssl rand -hex 32)
+          ADMIN_PW=$(openssl rand -hex 16)
+          {
+            echo "SESSION_SECRET=$(openssl rand -hex 48)"
+            echo "RATE_LIMIT_SECRET=$(openssl rand -hex 48)"
+            echo "APP_DB_PASSWORD=$APP_PW"
+            echo "ADMIN_INITIAL_PASSWORD=$ADMIN_PW"
+            echo "TEST_ADMIN_PASSWORD=$ADMIN_PW"
+            echo "DATABASE_URL=postgresql://wish_letter_app:$APP_PW@localhost:5432/postgres"
+          } >> "$GITHUB_ENV"
+      - run: npm run migrate
+      - run: npm run admin:setup
+      - run: npm test

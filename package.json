@@ -1,0 +1,32 @@
+{
+  "name": "wish-letter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "migrate": "node scripts/migrate.js",
+    "admin:setup": "node scripts/admin.js",
+    "check": "node scripts/check.js",
+    "test": "node --test tests/api.test.js",
+    "test:ui": "playwright test"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "supertest": "^7.1.4"
+  }
+}

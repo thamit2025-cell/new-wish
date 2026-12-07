@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.env
+.env.*
+!.env.example
+certs/
+playwright-report/
+test-results/
+.DS_Store
